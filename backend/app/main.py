@@ -100,6 +100,15 @@ app.include_router(reports.router, prefix=settings.API_V1_STR)
 app.include_router(audit.router, prefix=settings.API_V1_STR)
 app.include_router(ai_assistant.router, prefix=settings.API_V1_STR)
 
+@app.get("/api")
+@app.get("/api/")
+def api_root():
+    return {
+        "status": "online",
+        "service": "CloudSentinel SIEM API",
+        "version": "1.0.0"
+    }
+
 @app.get("/api/health")
 def health_check():
     return {

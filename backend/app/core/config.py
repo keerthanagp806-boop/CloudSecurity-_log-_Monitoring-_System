@@ -1,15 +1,16 @@
 import os
 from pydantic_settings import BaseSettings
 
+# Use /tmp on Vercel / serverless because root filesystem is read-only
+default_db = "sqlite:////tmp/cloudsentinel.db" if os.getenv("VERCEL") else "sqlite:///./cloudsentinel.db"
+
 class Settings(BaseSettings):
     PROJECT_NAME: str = "CloudSentinel"
     API_V1_STR: str = "/api"
     SECRET_KEY: str = os.getenv("SECRET_KEY", "cloudsentinel-super-secret-security-jwt-key-2026-prod")
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
-    
-    # SQLite default, or postgresql://user:pass@host:port/dbname
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./cloudsentinel.db")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", default_db)
     
     # CORS
     BACKEND_CORS_ORIGINS: list[str] = [
