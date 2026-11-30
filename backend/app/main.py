@@ -109,8 +109,14 @@ def health_check():
     }
 
 # Serve frontend build assets if frontend/dist exists
-frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist"))
-if os.path.exists(frontend_dist):
+possible_dist_paths = [
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")),
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")),
+    os.path.abspath("/app/frontend/dist"),
+    os.path.abspath("./frontend/dist"),
+]
+frontend_dist = next((p for p in possible_dist_paths if os.path.exists(p)), None)
+if frontend_dist:
     from fastapi.staticfiles import StaticFiles
     from starlette.responses import FileResponse
 
