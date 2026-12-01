@@ -1,8 +1,14 @@
 import os
 from pydantic_settings import BaseSettings
 
-# Use /tmp on Vercel / serverless because root filesystem is read-only
-default_db = "sqlite:////tmp/cloudsentinel.db" if os.getenv("VERCEL") else "sqlite:///./cloudsentinel.db"
+# Use /tmp on Vercel / serverless or whenever the working directory is read-only
+_is_serverless = bool(
+    os.getenv("VERCEL")
+    or os.getenv("VERCEL_ENV")
+    or os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+    or not os.access(".", os.W_OK)
+)
+default_db = "sqlite:////tmp/cloudsentinel.db" if _is_serverless else "sqlite:///./cloudsentinel.db"
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "CloudSentinel"
