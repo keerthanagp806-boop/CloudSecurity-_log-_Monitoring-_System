@@ -63,11 +63,20 @@ def seed_initial_database():
     finally:
         db.close()
 
+_db_initialized = False
+
+def ensure_db_initialized():
+    global _db_initialized
+    if _db_initialized:
+        return
+    Base.metadata.create_all(bind=engine)
+    seed_initial_database()
+    _db_initialized = True
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize DB schemas and seeds on startup
-    Base.metadata.create_all(bind=engine)
-    seed_initial_database()
+    ensure_db_initialized()
     yield
 
 app = FastAPI(
